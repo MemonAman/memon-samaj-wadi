@@ -25,8 +25,8 @@ memon-samaj-wadi/
 | Phase | Scope | Status |
 |---|---|---|
 | Phase 1 | Environment & Project Setup | ✅ Complete |
-| Phase 2 | Backend & PostgreSQL Database | ⏳ Pending |
-| Phase 3 | Authentication System | ⏳ Pending |
+| Phase 2 | Backend & PostgreSQL Database | ✅ Complete |
+| Phase 3 | Authentication System | ✅ Complete |
 | Phase 4 | Hall & Availability Calendar | ⏳ Pending |
 | Phase 5 | Booking Management | ⏳ Pending |
 | Phase 6 | Payment Management | ⏳ Pending |
