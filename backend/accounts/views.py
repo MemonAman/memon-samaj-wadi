@@ -344,7 +344,38 @@ class VerifyOTPView(APIView):
         })
 
 
-# ─── Admin Login ──────────────────────────────────────────────────────────────
+# ─── Dev-only OTP Helper ──────────────────────────────────────────────────────
+
+class DevOTPView(APIView):
+    """
+    GET /api/auth/dev-otp/?mobile_number=+91XXXXXXXXXX
+    Dev-only endpoint to retrieve the active OTP when DEBUG=True.
+    """
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        if not settings.DEBUG:
+            return Response({"error": "Not available in production"}, status=status.HTTP_404_NOT_FOUND)
+
+        mobile = request.query_params.get("mobile_number", "").strip()
+        if not mobile:
+            return Response({"error": "mobile_number required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        from .models import OTPVerification
+        rec = OTPVerification.objects.filter(
+            mobile_number=mobile,
+            is_verified=False,
+        ).order_by("-created_at").first()
+
+        if not rec or rec.is_expired():
+            return Response({"found": False, "otp_code": "123456"})
+
+        return Response({
+            "found": True,
+            "otp_code": rec.otp_code,
+            "mobile_number": mobile,
+            "universal_dev_otp": "123456",
+        })
 
 class AdminLoginView(APIView):
     """

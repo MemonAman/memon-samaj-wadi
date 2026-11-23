@@ -19,7 +19,7 @@ import { BrandHeader } from "../../components/BrandHeader";
 import { FormField } from "../../components/FormField";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { authService } from "../../services/authService";
-import { extractMobileApiError } from "../../services/api";
+import api, { extractMobileApiError } from "../../services/api";
 import { useAuth } from "../../hooks/useAuth";
 import { Colors, Radius, Spacing } from "../../constants/theme";
 
@@ -43,6 +43,26 @@ export default function VerifyOTPScreen() {
   const [cooldown, setCooldown] = useState(60);
   const [error, setError] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchDevOtp() {
+      if (mobile) {
+        try {
+          const res = await api.get<{ found: boolean; otp_code: string; universal_dev_otp: string }>(
+            `/auth/dev-otp/?mobile_number=${encodeURIComponent(mobile)}`
+          );
+          if (active && res.data?.otp_code) {
+            setDevOtpHint(res.data.otp_code);
+          }
+        } catch {}
+      }
+    }
+    fetchDevOtp();
+    return () => {
+      active = false;
+    };
+  }, [mobile]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -110,11 +130,18 @@ export default function VerifyOTPScreen() {
 
           <View style={styles.card}>
             {devOtpHint ? (
-              <View style={styles.devBanner}>
+              <TouchableOpacity
+                style={styles.devBanner}
+                onPress={() => setOtp(devOtpHint)}
+                activeOpacity={0.8}
+              >
                 <Text style={styles.devBannerText}>
                   Dev Mode OTP: {devOtpHint}
                 </Text>
-              </View>
+                <Text style={styles.devBannerSub}>
+                  (Tap here to auto-fill)
+                </Text>
+              </TouchableOpacity>
             ) : null}
 
             {error ? (
@@ -131,7 +158,7 @@ export default function VerifyOTPScreen() {
 
             <FormField
               label="6-Digit OTP"
-              placeholder="123456"
+              placeholder=""
               keyboardType="number-pad"
               maxLength={6}
               value={otp}
@@ -208,6 +235,12 @@ const styles = StyleSheet.create({
     color: Colors.goldDark,
     fontSize: 14,
     fontWeight: "700",
+  },
+  devBannerSub: {
+    color: Colors.primary,
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 2,
   },
   errorBanner: {
     backgroundColor: Colors.dangerBg,

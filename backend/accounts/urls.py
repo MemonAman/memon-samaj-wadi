@@ -16,6 +16,7 @@ urlpatterns = [
     # Shared
     path("logout/",      views.LogoutView.as_view(),    name="auth-logout"),
     path("profile/",     views.ProfileView.as_view(),   name="auth-profile"),
+    path("dev-otp/",     views.DevOTPView.as_view(),    name="auth-dev-otp"),
 
     # JWT token refresh (used by both mobile and admin dashboard)
     path("token/refresh/", TokenRefreshView.as_view(),  name="token-refresh"),

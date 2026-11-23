@@ -173,6 +173,12 @@ class OTPService:
         record.save(update_fields=["attempts"])
 
         if record.otp_code != otp_code:
+            # In DEBUG mode, allow universal testing OTP "123456"
+            if settings.DEBUG and otp_code == "123456":
+                record.is_verified = True
+                record.save(update_fields=["is_verified"])
+                return True, "OK"
+
             remaining = max_attempts - record.attempts
             if remaining > 0:
                 return False, f"Invalid OTP. {remaining} attempt(s) remaining."
