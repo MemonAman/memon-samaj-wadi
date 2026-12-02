@@ -9,6 +9,7 @@ import { bookingService } from "../services/bookingService";
 import type { BookingRecord } from "../services/bookingService";
 import { paymentService } from "../services/paymentService";
 import type { PaymentRecord } from "../services/paymentService";
+import { receiptService } from "../services/receiptService";
 import { extractApiError } from "../services/api";
 
 const STATUS_OPTIONS = [
@@ -423,6 +424,26 @@ export default function BookingsPage() {
                     >
                       Cancel Booking
                     </button>
+                    {selected.status === "CONFIRMED" && (
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() =>
+                          receiptService
+                            .downloadPdf(
+                              selected.id,
+                              `${selected.booking_reference}-Pavti.pdf`
+                            )
+                            .catch((err) =>
+                              setError(
+                                extractApiError(err, "Could not download Pavti.")
+                              )
+                            )
+                        }
+                      >
+                        Download Pavti PDF
+                      </button>
+                    )}
                   </div>
 
                   {activeAction && (

@@ -12,6 +12,8 @@ import DashboardPage from "./pages/DashboardPage";
 import BookingsPage from "./pages/BookingsPage";
 import CalendarPage from "./pages/CalendarPage";
 import PaymentsPage from "./pages/PaymentsPage";
+import ReceiptsPage from "./pages/ReceiptsPage";
+import VerifyReceiptPage from "./pages/VerifyReceiptPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
 
 export default function App() {
@@ -20,6 +22,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/verify-receipt" element={<VerifyReceiptPage />} />
+          <Route path="/verify-receipt/:code" element={<VerifyReceiptPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AdminLayout />}>
@@ -27,16 +31,7 @@ export default function App() {
               <Route path="/bookings" element={<BookingsPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/payments" element={<PaymentsPage />} />
-              <Route
-                path="/receipts"
-                element={
-                  <ComingSoonPage
-                    title="Receipts (Pavti)"
-                    phase="Phase 7"
-                    description="View, download, reprint, and verify official ReportLab PDF Pavtis and QR codes."
-                  />
-                }
-              />
+              <Route path="/receipts" element={<ReceiptsPage />} />
               <Route
                 path="/users"
                 element={

@@ -31,7 +31,7 @@ function getStatusNotice(status: string): string {
     case "APPROVED":
       return "Your request is approved! Complete the required payment (online via Razorpay or cash at the Samaj office) to confirm your booking.";
     case "CONFIRMED":
-      return "Your booking is CONFIRMED! Download or share your official PDF Pavti (Phase 7).";
+      return "Your booking is CONFIRMED! Tap below to view, download, or share your official PDF Pavti.";
     case "REJECTED":
       return "This booking request was rejected by the Samaj administrator and the date has been released.";
     case "CANCELLED":
@@ -306,6 +306,18 @@ export default function BookingDetailScreen() {
             ) : null}
 
             {/* Action Buttons */}
+            {booking.status === "CONFIRMED" ? (
+              <PrimaryButton
+                title="View / Download Official Pavti"
+                onPress={() =>
+                  router.push({
+                    pathname: "/booking/receipt/[id]",
+                    params: { id: String(booking.id) },
+                  })
+                }
+              />
+            ) : null}
+
             {(booking.status === "APPROVED" || booking.status === "CONFIRMED") &&
             Number(booking.balance_amount) > 0 ? (
               <PrimaryButton

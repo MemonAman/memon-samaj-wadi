@@ -129,9 +129,23 @@ def _create_razorpay_remote_order(*, amount_paise: int, receipt: str, notes: dic
 def _evaluate_booking_confirmation(booking: Booking, actor=None, ip_address: str | None = None) -> bool:
     """
     Transition an APPROVED booking to CONFIRMED when the hall's configured
-    confirmation policy is satisfied. Must run inside an atomic transaction
-    holding a lock on `booking`.
+    confirmation policy is satisfied, and auto-generate/refresh its official PDF Pavti.
+    Must run inside an atomic transaction holding a lock on `booking`.
     """
+    from receipts.services import generate_or_refresh_receipt_for_booking
+
+    if booking.status == BookingStatus.CONFIRMED:
+        # Refresh existing Pavti PDF with updated payment totals
+        try:
+            generate_or_refresh_receipt_for_booking(
+                booking=booking,
+                issued_by=actor,
+                ip_address=ip_address,
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Failed refreshing Pavti for %s: %s", booking.booking_reference, exc)
+        return False
+
     if booking.status != BookingStatus.APPROVED:
         return False
 
@@ -177,9 +191,19 @@ def _evaluate_booking_confirmation(booking: Booking, actor=None, ip_address: str
         title="Booking Confirmed!",
         message=(
             f"Congratulations! Your booking {booking.booking_reference} for "
-            f"{booking.booking_date} is now CONFIRMED. You can now download your official Pavti."
+            f"{booking.booking_date} is now CONFIRMED. Your official Pavti is ready."
         ),
     )
+
+    try:
+        generate_or_refresh_receipt_for_booking(
+            booking=booking,
+            issued_by=actor,
+            ip_address=ip_address,
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Auto Pavti generation failed for %s: %s", booking.booking_reference, exc)
+
     return True
 
 

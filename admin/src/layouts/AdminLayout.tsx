@@ -15,7 +15,7 @@ const NAV_ITEMS = [
   { to: "/bookings", label: "Bookings", phase: "Active" },
   { to: "/calendar", label: "Calendar", phase: "Active" },
   { to: "/payments", label: "Payments", phase: "Active" },
-  { to: "/receipts", label: "Receipts (Pavti)", phase: "Phase 7" },
+  { to: "/receipts", label: "Receipts (Pavti)", phase: "Active" },
   { to: "/users", label: "Users", phase: "Phase 8" },
   { to: "/reports", label: "Reports", phase: "Phase 8" },
   { to: "/settings", label: "Hall Settings", phase: "Phase 8" },

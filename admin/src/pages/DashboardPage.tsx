@@ -11,7 +11,7 @@ const MODULES = [
   { name: "Availability Calendar & Date Blocking", phase: "Phase 4", done: true },
   { name: "Booking Approvals, Rejections & Cancellations", phase: "Phase 5", done: true },
   { name: "Online (Razorpay) & Offline Cash Payments", phase: "Phase 6", done: true },
-  { name: "PDF Pavti Generation & QR Verification", phase: "Phase 7", done: false },
+  { name: "PDF Pavti Generation & QR Verification", phase: "Phase 7", done: true },
   { name: "Live KPIs, Charts, Users, Reports & Hall Settings", phase: "Phase 8", done: false },
 ];
 
@@ -50,10 +50,10 @@ export default function DashboardPage() {
         <div className="card">
           <div className="info-card-label">Current Build Stage</div>
           <div className="info-card-value">
-            <span className="badge badge-gold">Phase 6 — Payments</span>
+            <span className="badge badge-gold">Phase 7 — PDF Pavti &amp; QR</span>
           </div>
           <p className="form-hint" style={{ marginTop: 8 }}>
-            Razorpay &amp; cash payments live &bull; PDF Pavti in Phase 7
+            Digital Pavtis live &bull; Reports &amp; Hall Settings in Phase 8
           </p>
         </div>
       </section>
