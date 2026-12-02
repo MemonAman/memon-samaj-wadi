@@ -112,10 +112,24 @@ export default function PaymentsPage() {
       setPaymentReference("");
       setNotes("");
       await loadData();
+      window.dispatchEvent(new Event("msw:bookings-updated"));
     } catch (err) {
       setError(extractApiError(err, "Failed to record cash payment."));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSyncPayment = async (paymentId: number) => {
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      const res = await paymentService.syncPaymentStatus(paymentId);
+      setSuccessMsg(res.message);
+      await loadData();
+      window.dispatchEvent(new Event("msw:bookings-updated"));
+    } catch (err) {
+      setError(extractApiError(err, "Could not sync payment status with Razorpay."));
     }
   };
 
@@ -259,6 +273,7 @@ export default function PaymentsPage() {
                   <th>Transaction / Voucher</th>
                   <th>Received By</th>
                   <th>Date</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -298,6 +313,20 @@ export default function PaymentsPage() {
                     </td>
                     <td>{p.received_by_name || "Razorpay"}</td>
                     <td>{p.payment_date || p.created_at.slice(0, 10)}</td>
+                    <td>
+                      {p.payment_method === "ONLINE" &&
+                      p.payment_status === "PENDING" ? (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => handleSyncPayment(p.id)}
+                        >
+                          Sync Status
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

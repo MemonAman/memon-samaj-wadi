@@ -284,6 +284,13 @@ class BookingLifecycleTests(APITestCase):
         self.assertEqual(resp.data["booking"]["status"], BookingStatus.PENDING)
         self.assertEqual(resp.data["booking"]["payment_status"], "UNPAID")
 
+        # Admin pending-summary endpoint reports 1 pending booking for sidebar badge & popup
+        self.client.force_authenticate(user=self.admin)
+        ps_resp = self.client.get(reverse("admin-bookings-pending-summary"))
+        self.assertEqual(ps_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(ps_resp.data["pending_count"], 1)
+        self.assertEqual(ps_resp.data["latest_pending"]["booking_reference"], b1_ref)
+
         # 2. Customer 2 tries same date -> 409 conflict
         self.client.force_authenticate(user=self.customer2)
         dup = self.client.post(

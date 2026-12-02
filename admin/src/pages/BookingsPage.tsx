@@ -126,6 +126,7 @@ export default function BookingsPage() {
       setActiveAction(null);
       setReasonInput("");
       await fetchBookings();
+      window.dispatchEvent(new Event("msw:bookings-updated"));
     } catch (err) {
       setError(extractApiError(err, "Action failed."));
     } finally {

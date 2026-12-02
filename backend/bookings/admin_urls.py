@@ -13,6 +13,7 @@ urlpatterns = [
 
     # Booking Management (Phase 5)
     path("bookings/", views.AdminBookingsListView.as_view(), name="admin-bookings-list"),
+    path("bookings/pending-summary/", views.AdminPendingSummaryView.as_view(), name="admin-bookings-pending-summary"),
     path("bookings/<int:pk>/", views.AdminBookingDetailView.as_view(), name="admin-booking-detail"),
     path("bookings/<int:pk>/approve/", views.AdminApproveBookingView.as_view(), name="admin-booking-approve"),
     path("bookings/<int:pk>/reject/", views.AdminRejectBookingView.as_view(), name="admin-booking-reject"),

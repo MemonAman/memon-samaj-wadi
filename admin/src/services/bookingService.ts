@@ -57,7 +57,32 @@ export interface BookingRecord {
   updated_at: string;
 }
 
+export interface PendingBookingPreview {
+  id: number;
+  booking_reference: string;
+  booking_date: string;
+  customer_name: string;
+  customer_mobile: string;
+  function_type_display: string;
+  created_at: string;
+}
+
 export const bookingService = {
+  async getPendingSummary(): Promise<{
+    pending_count: number;
+    latest_pending: PendingBookingPreview | null;
+  }> {
+    const { data } = await api.get<{
+      success: boolean;
+      pending_count: number;
+      latest_pending: PendingBookingPreview | null;
+    }>("/admin/bookings/pending-summary/");
+    return {
+      pending_count: data.pending_count,
+      latest_pending: data.latest_pending,
+    };
+  },
+
   async listBookings(params?: {
     status?: string;
     search?: string;

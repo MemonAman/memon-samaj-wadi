@@ -249,9 +249,40 @@ export default function BookingDetailScreen() {
                         {p.razorpay_payment_id || p.payment_reference || p.created_at.slice(0, 10)}
                       </Text>
                     </View>
-                    <Text style={styles.detailValue}>
-                      ₹{Number(p.amount).toLocaleString("en-IN")}
-                    </Text>
+                    <View style={{ alignItems: "flex-end", gap: 4 }}>
+                      <Text style={styles.detailValue}>
+                        ₹{Number(p.amount).toLocaleString("en-IN")}
+                      </Text>
+                      {p.payment_method === "ONLINE" &&
+                      p.payment_status === "PENDING" ? (
+                        <TouchableOpacity
+                          onPress={async () => {
+                            try {
+                              const res = await paymentService.syncPaymentStatus(
+                                p.id
+                              );
+                              Alert.alert("Payment Status", res.message);
+                              loadDetail(true);
+                            } catch (err) {
+                              Alert.alert(
+                                "Check Failed",
+                                extractMobileApiError(err)
+                              );
+                            }
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 12,
+                              fontWeight: "700",
+                              color: Colors.primary,
+                            }}
+                          >
+                            Check Status
+                          </Text>
+                        </TouchableOpacity>
+                      ) : null}
+                    </View>
                   </View>
                 ))}
               </View>

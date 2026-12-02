@@ -544,3 +544,130 @@ def record_offline_payment(
             booking, actor=admin_user, ip_address=ip_address
         )
         return payment, confirmed
+
+
+
+def _fetch_razorpay_order_payments(order_id: str) -> list[dict]:
+    """Query Razorpay Orders Payments API for authoritative status on an order."""
+    key_id, key_secret = _razorpay_credentials()
+    if not key_id or not key_secret:
+        raise PaymentServiceError(
+            "RAZORPAY_NOT_CONFIGURED",
+            "Razorpay API keys are not configured on the server.",
+            status_code=503,
+        )
+
+    token = base64.b64encode(f"{key_id}:{key_secret}".encode("utf-8")).decode("ascii")
+    req = urllib.request.Request(
+        f"https://api.razorpay.com/v1/orders/{order_id}/payments",
+        method="GET",
+        headers={"Authorization": f"Basic {token}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return data.get("items", [])
+    except Exception as exc:
+        logger.error("Razorpay order status check failed for %s: %s", order_id, exc)
+        raise PaymentServiceError(
+            "RAZORPAY_SYNC_FAILED",
+            "Could not reach Razorpay to verify payment status. Please try again shortly.",
+            status_code=502,
+        ) from exc
+
+
+def sync_online_payment_status(
+    *,
+    payment_id: int,
+    user,
+    ip_address: str | None = None,
+) -> tuple[Payment, bool, str]:
+    """
+    Reconcile a PENDING online payment directly with Razorpay's servers.
+    Useful when a customer's phone loses internet right after bank/UPI debit.
+    Returns (payment, booking_confirmed, status_message).
+    """
+    with transaction.atomic():
+        try:
+            payment = (
+                Payment.objects.select_for_update()
+                .select_related("booking", "booking__hall", "booking__user")
+                .get(pk=payment_id)
+            )
+        except Payment.DoesNotExist as exc:
+            raise PaymentServiceError("PAYMENT_NOT_FOUND", "Payment record not found.", status_code=404) from exc
+
+        booking = Booking.objects.select_for_update().select_related("hall", "user").get(pk=payment.booking_id)
+
+        if not user.is_admin and booking.user_id != user.id:
+            raise PaymentServiceError("FORBIDDEN", "Not authorized to check this payment.", status_code=403)
+
+        if payment.payment_method != PaymentMethod.ONLINE or not payment.razorpay_order_id:
+            raise PaymentServiceError(
+                "NOT_ONLINE_PAYMENT",
+                "Only online Razorpay orders can be synced with Razorpay.",
+                status_code=400,
+            )
+
+        if payment.payment_status == PaymentStatus.SUCCESS:
+            return payment, booking.status == BookingStatus.CONFIRMED, "Payment is already verified and successful."
+
+        items = _fetch_razorpay_order_payments(payment.razorpay_order_id)
+        captured = next((item for item in items if item.get("status") == "captured"), None)
+
+        if captured:
+            rzp_pay_id = captured.get("id", "")
+            payment.payment_status = PaymentStatus.SUCCESS
+            payment.razorpay_payment_id = rzp_pay_id
+            payment.payment_date = get_today_ist()
+            payment.notes = "Reconciled via Razorpay Order Sync API"
+            payment.save(
+                update_fields=[
+                    "payment_status",
+                    "razorpay_payment_id",
+                    "payment_date",
+                    "notes",
+                    "updated_at",
+                ]
+            )
+            record_audit(
+                action=AuditAction.PAYMENT_SUCCESS,
+                entity_type="Payment",
+                entity_id=payment.id,
+                description=(
+                    f"Synced captured Razorpay payment {rzp_pay_id} (₹{payment.amount}) "
+                    f"for {booking.booking_reference}."
+                ),
+                user=user,
+                ip_address=ip_address,
+            )
+            _create_notification(
+                user=booking.user,
+                booking=booking,
+                ntype=NotificationType.PAYMENT_RECEIVED,
+                title="Payment Synced & Verified",
+                message=(
+                    f"Your payment of ₹{payment.amount} for {booking.booking_reference} "
+                    f"was verified with Razorpay (ID: {rzp_pay_id})."
+                ),
+            )
+            confirmed = _evaluate_booking_confirmation(booking, actor=user, ip_address=ip_address)
+            return payment, confirmed, f"Captured payment {rzp_pay_id} synced successfully!"
+
+        if items and all(item.get("status") == "failed" for item in items):
+            last_item = items[-1]
+            payment.payment_status = PaymentStatus.FAILED
+            payment.razorpay_payment_id = last_item.get("id", "")
+            payment.notes = f"Synced as failed from Razorpay: {last_item.get('error_description', 'Bank failed')}"
+            payment.save(update_fields=["payment_status", "razorpay_payment_id", "notes", "updated_at"])
+            record_audit(
+                action=AuditAction.PAYMENT_FAILED,
+                entity_type="Payment",
+                entity_id=payment.id,
+                description=f"Synced FAILED Razorpay status for {booking.booking_reference}.",
+                user=user,
+                ip_address=ip_address,
+            )
+            return payment, False, "Razorpay confirms this transaction failed (any bank hold is auto-refunded)."
+
+        return payment, False, "No captured payment found yet on Razorpay for this order (still PENDING)."

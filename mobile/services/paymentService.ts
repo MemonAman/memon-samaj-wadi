@@ -97,4 +97,13 @@ export const paymentService = {
     }>("/payments/verify/", payload);
     return data;
   },
+
+  async syncPaymentStatus(paymentId: number) {
+    const { data } = await api.post<{
+      success: boolean;
+      message: string;
+      booking_confirmed: boolean;
+    }>(`/payments/${paymentId}/sync/`);
+    return data;
+  },
 };

@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminUser
 from common.models import AuditAction, record_audit
-from .models import ACTIVE_STATUSES, BlockedDate, Booking
+from .models import ACTIVE_STATUSES, BlockedDate, Booking, BookingStatus
 from .serializers import (
     BlockDateCreateSerializer,
     BlockedDateSerializer,
@@ -768,4 +768,42 @@ class AdminCancelBookingView(APIView):
             "success": True,
             "message": f"Booking {booking.booking_reference} cancelled and date released.",
             "booking": BookingSerializer(booking).data,
+        })
+
+
+
+class AdminPendingSummaryView(APIView):
+    """
+    GET /api/admin/bookings/pending-summary/
+    Lightweight endpoint polled by the Admin Dashboard for the sidebar
+    red notification badge and live new-booking popup alerts.
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        expire_stale_pending_bookings()
+        pending_qs = (
+            Booking.objects.filter(status=BookingStatus.PENDING)
+            .select_related("user")
+            .order_by("-created_at")
+        )
+        pending_count = pending_qs.count()
+        latest = pending_qs.first()
+
+        latest_payload = None
+        if latest:
+            latest_payload = {
+                "id": latest.id,
+                "booking_reference": latest.booking_reference,
+                "booking_date": latest.booking_date.isoformat(),
+                "customer_name": latest.user.full_name,
+                "customer_mobile": latest.user.mobile_number,
+                "function_type_display": latest.get_function_type_display(),
+                "created_at": latest.created_at.isoformat(),
+            }
+
+        return Response({
+            "success": True,
+            "pending_count": pending_count,
+            "latest_pending": latest_payload,
         })

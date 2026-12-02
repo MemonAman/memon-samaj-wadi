@@ -67,4 +67,13 @@ export const paymentService = {
     const { data } = await api.post("/admin/payments/offline/", payload);
     return data;
   },
+
+  async syncPaymentStatus(paymentId: number): Promise<{
+    success: boolean;
+    message: string;
+    booking_confirmed: boolean;
+  }> {
+    const { data } = await api.post(`/payments/${paymentId}/sync/`);
+    return data;
+  },
 };

@@ -285,3 +285,35 @@ class PaymentManagementTests(APITestCase):
         # Under FULL policy, advance alone keeps status APPROVED until full 50,000 paid
         self.assertFalse(r.data["booking_confirmed"])
         self.assertEqual(r.data["booking"]["status"], BookingStatus.APPROVED)
+
+    @override_settings(
+        RAZORPAY_CONFIG={
+            "KEY_ID": "rzp_test_123456",
+            "KEY_SECRET": "test_secret_xyz",
+            "WEBHOOK_SECRET": "wh_secret_abc",
+        }
+    )
+    @patch("payments.services._fetch_razorpay_order_payments")
+    @patch("payments.services._create_razorpay_remote_order")
+    def test_sync_pending_payment_recovers_after_network_drop(
+        self, mock_remote, mock_fetch
+    ):
+        mock_remote.return_value = {"id": "order_NET_DROP", "amount": 1000000, "currency": "INR"}
+        self.client.force_authenticate(user=self.customer)
+        r_ord = self.client.post(
+            reverse("payment-create-order"),
+            {"booking_id": self.booking_approved.id, "amount": "10000.00"},
+            format="json",
+        )
+        self.assertEqual(r_ord.status_code, status.HTTP_201_CREATED)
+        payment_id = r_ord.data["payment"]["id"]
+
+        # Simulate customer net dropped, Razorpay actually captured it
+        mock_fetch.return_value = [{"id": "pay_CAPTURED_99", "status": "captured"}]
+        r_sync = self.client.post(
+            reverse("payment-sync", kwargs={"payment_id": payment_id})
+        )
+        self.assertEqual(r_sync.status_code, status.HTTP_200_OK)
+        self.assertTrue(r_sync.data["booking_confirmed"])
+        self.assertEqual(r_sync.data["booking"]["status"], BookingStatus.CONFIRMED)
+        self.assertEqual(r_sync.data["payment"]["payment_status"], PaymentStatus.SUCCESS)

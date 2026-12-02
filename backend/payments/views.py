@@ -31,6 +31,7 @@ from .services import (
     is_razorpay_configured,
     process_razorpay_webhook,
     record_offline_payment,
+    sync_online_payment_status,
     verify_and_complete_online_payment,
 )
 
@@ -171,6 +172,39 @@ class RazorpayWebhookView(APIView):
                 status=exc.status_code,
             )
         return Response({"success": True, "outcome": outcome})
+
+
+class SyncPaymentStatusView(APIView):
+    """
+    POST /api/payments/<payment_id>/sync/
+    Reconcile a PENDING online payment directly with Razorpay's Orders API.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, payment_id: int):
+        try:
+            payment, confirmed, message = sync_online_payment_status(
+                payment_id=payment_id,
+                user=request.user,
+                ip_address=_get_client_ip(request),
+            )
+        except PaymentServiceError as exc:
+            return Response(
+                {"success": False, "error": {"code": exc.code, "message": exc.message}},
+                status=exc.status_code,
+            )
+
+        booking = Booking.objects.select_related(
+            "hall", "user", "approved_by", "rejected_by", "cancelled_by"
+        ).prefetch_related("payments").get(pk=payment.booking_id)
+
+        return Response({
+            "success": True,
+            "message": message,
+            "booking_confirmed": confirmed,
+            "payment": PaymentSerializer(payment).data,
+            "booking": BookingSerializer(booking).data,
+        })
 
 
 class BookingPaymentsListView(APIView):
