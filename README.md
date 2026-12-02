@@ -27,8 +27,8 @@ memon-samaj-wadi/
 | Phase 1 | Environment & Project Setup | ✅ Complete |
 | Phase 2 | Backend & PostgreSQL Database | ✅ Complete |
 | Phase 3 | Authentication System | ✅ Complete |
-| Phase 4 | Hall & Availability Calendar | ⏳ Pending |
-| Phase 5 | Booking Management | ⏳ Pending |
+| Phase 4 | Hall & Availability Calendar | ✅ Complete |
+| Phase 5 | Booking Management | ✅ Complete |
 | Phase 6 | Payment Management | ⏳ Pending |
 | Phase 7 | PDF Pavti & QR Verification | ⏳ Pending |
 | Phase 8 | Full Frontend–Backend Integration | ⏳ Pending |

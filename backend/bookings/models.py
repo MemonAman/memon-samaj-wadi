@@ -365,3 +365,21 @@ class Booking(models.Model):
     def is_fully_paid(self) -> bool:
         """True when the full booking amount has been cleared."""
         return self.amount_paid >= self.total_amount
+
+    @property
+    def payment_status(self) -> str:
+        """
+        Independent payment status:
+        UNPAID | PARTIALLY_PAID | PAID | REFUNDED | FAILED
+        """
+        from payments.models import PaymentStatus
+        paid = self.amount_paid
+        if paid >= self.total_amount and self.total_amount > Decimal("0.00"):
+            return "PAID"
+        if paid > Decimal("0.00"):
+            return "PARTIALLY_PAID"
+        if self.payments.filter(payment_status=PaymentStatus.REFUNDED).exists():
+            return "REFUNDED"
+        if self.payments.filter(payment_status=PaymentStatus.FAILED).exists():
+            return "FAILED"
+        return "UNPAID"

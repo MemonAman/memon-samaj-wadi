@@ -1,5 +1,19 @@
-"""bookings/admin_urls.py – Admin management endpoints (Phase 5)"""
+"""bookings/admin_urls.py – Admin calendar & booking management endpoints."""
+
 from django.urls import path
+from . import views
 
-urlpatterns = []
+urlpatterns = [
+    # Calendar Management (Phase 4)
+    path("calendar/", views.AdminCalendarView.as_view(), name="admin-calendar"),
+    path("calendar/blocks/", views.AdminBlockedDateListView.as_view(), name="admin-calendar-blocks"),
+    path("calendar/block/", views.AdminBlockDateView.as_view(), name="admin-calendar-block"),
+    path("calendar/block/<int:pk>/", views.AdminUnblockDateView.as_view(), name="admin-calendar-unblock"),
 
+    # Booking Management (Phase 5)
+    path("bookings/", views.AdminBookingsListView.as_view(), name="admin-bookings-list"),
+    path("bookings/<int:pk>/", views.AdminBookingDetailView.as_view(), name="admin-booking-detail"),
+    path("bookings/<int:pk>/approve/", views.AdminApproveBookingView.as_view(), name="admin-booking-approve"),
+    path("bookings/<int:pk>/reject/", views.AdminRejectBookingView.as_view(), name="admin-booking-reject"),
+    path("bookings/<int:pk>/cancel/", views.AdminCancelBookingView.as_view(), name="admin-booking-cancel"),
+]

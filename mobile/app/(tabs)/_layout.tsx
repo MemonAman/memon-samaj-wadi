@@ -4,13 +4,15 @@
  */
 
 import React from "react";
-import { Redirect, Tabs } from "expo-router";
+import { TouchableOpacity } from "react-native";
+import { Redirect, Tabs, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../hooks/useAuth";
 import { Colors } from "../../constants/theme";
 
 export default function TabsLayout() {
   const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
 
   if (!isLoading && !isAuthenticated) {
     return <Redirect href="/(auth)/login" />;
@@ -39,6 +41,15 @@ export default function TabsLayout() {
         headerTitleStyle: {
           fontWeight: "700",
         },
+        headerRight: () => (
+          <TouchableOpacity
+            onPress={() => router.push("/notifications")}
+            style={{ marginRight: 16 }}
+            accessibilityLabel="Notifications"
+          >
+            <Ionicons name="notifications-outline" size={22} color={Colors.gold} />
+          </TouchableOpacity>
+        ),
       }}
     >
       <Tabs.Screen

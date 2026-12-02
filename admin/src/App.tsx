@@ -9,6 +9,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./layouts/AdminLayout";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
+import BookingsPage from "./pages/BookingsPage";
+import CalendarPage from "./pages/CalendarPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
 
 export default function App() {
@@ -21,26 +23,8 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AdminLayout />}>
               <Route path="/" element={<DashboardPage />} />
-              <Route
-                path="/bookings"
-                element={
-                  <ComingSoonPage
-                    title="Booking Management"
-                    phase="Phase 5"
-                    description="Approve, reject, cancel, search, and filter all hall booking requests with full audit history."
-                  />
-                }
-              />
-              <Route
-                path="/calendar"
-                element={
-                  <ComingSoonPage
-                    title="Calendar Management"
-                    phase="Phase 4"
-                    description="View all hall dates (Available, Pending, Approved, Confirmed) and manually block/unblock dates."
-                  />
-                }
-              />
+              <Route path="/bookings" element={<BookingsPage />} />
+              <Route path="/calendar" element={<CalendarPage />} />
               <Route
                 path="/payments"
                 element={

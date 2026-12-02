@@ -9,8 +9,8 @@ import { useAuth } from "../hooks/useAuth";
 
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", phase: "Active" },
-  { to: "/bookings", label: "Bookings", phase: "Phase 5" },
-  { to: "/calendar", label: "Calendar", phase: "Phase 4" },
+  { to: "/bookings", label: "Bookings", phase: "Active" },
+  { to: "/calendar", label: "Calendar", phase: "Active" },
   { to: "/payments", label: "Payments", phase: "Phase 6" },
   { to: "/receipts", label: "Receipts (Pavti)", phase: "Phase 7" },
   { to: "/users", label: "Users", phase: "Phase 8" },
