@@ -54,6 +54,9 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  if (config.data instanceof FormData && config.headers) {
+    delete config.headers["Content-Type"];
+  }
   return config;
 });
 
@@ -152,6 +155,22 @@ export function extractApiError(err: unknown, fallback = "Something went wrong."
     }
   }
   return fallback;
+}
+
+export function triggerBlobDownload(
+  data: BlobPart,
+  mimeType: string,
+  filename: string
+): void {
+  const blob = new Blob([data], { type: mimeType });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
 }
 
 export default api;

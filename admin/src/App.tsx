@@ -14,7 +14,9 @@ import CalendarPage from "./pages/CalendarPage";
 import PaymentsPage from "./pages/PaymentsPage";
 import ReceiptsPage from "./pages/ReceiptsPage";
 import VerifyReceiptPage from "./pages/VerifyReceiptPage";
-import ComingSoonPage from "./pages/ComingSoonPage";
+import UsersPage from "./pages/UsersPage";
+import ReportsPage from "./pages/ReportsPage";
+import HallSettingsPage from "./pages/HallSettingsPage";
 
 export default function App() {
   return (
@@ -32,36 +34,9 @@ export default function App() {
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/payments" element={<PaymentsPage />} />
               <Route path="/receipts" element={<ReceiptsPage />} />
-              <Route
-                path="/users"
-                element={
-                  <ComingSoonPage
-                    title="User Management"
-                    phase="Phase 8"
-                    description="Search registered customers by name or mobile number, inspect booking history, and manage access."
-                  />
-                }
-              />
-              <Route
-                path="/reports"
-                element={
-                  <ComingSoonPage
-                    title="Reports & Analytics"
-                    phase="Phase 8"
-                    description="Daily, monthly, and yearly booking & revenue reports with PDF/CSV export."
-                  />
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ComingSoonPage
-                    title="Hall Settings"
-                    phase="Phase 8"
-                    description="Configure Samaj Wadi name, address, photos, capacity, pricing, advance rules, expiry hours, and logo."
-                  />
-                }
-              />
+              <Route path="/users" element={<UsersPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/settings" element={<HallSettingsPage />} />
             </Route>
           </Route>
 

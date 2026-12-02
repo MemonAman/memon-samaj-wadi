@@ -26,7 +26,8 @@ from django.utils import timezone
 from bookings.models import Booking, BookingStatus, ConfirmationPolicy
 from bookings.services import get_today_ist
 from common.models import AuditAction, record_audit
-from notifications.models import Notification, NotificationType
+from notifications.models import NotificationType
+from notifications.services import notify_user
 from .models import Payment, PaymentMethod, PaymentStatus
 
 logger = logging.getLogger("memon_samaj")
@@ -41,16 +42,13 @@ class PaymentServiceError(Exception):
 
 
 def _create_notification(user, booking: Booking, ntype: str, title: str, message: str) -> None:
-    try:
-        Notification.objects.create(
-            user=user,
-            booking=booking,
-            notification_type=ntype,
-            title=title,
-            message=message,
-        )
-    except Exception as exc:  # noqa: BLE001
-        logger.error("Notification error for payment on %s: %s", booking.booking_reference, exc)
+    notify_user(
+        user=user,
+        booking=booking,
+        notification_type=ntype,
+        title=title,
+        message=message,
+    )
 
 
 def _razorpay_credentials() -> tuple[str, str]:

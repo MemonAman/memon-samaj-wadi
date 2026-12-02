@@ -16,9 +16,9 @@ const NAV_ITEMS = [
   { to: "/calendar", label: "Calendar", phase: "Active" },
   { to: "/payments", label: "Payments", phase: "Active" },
   { to: "/receipts", label: "Receipts (Pavti)", phase: "Active" },
-  { to: "/users", label: "Users", phase: "Phase 8" },
-  { to: "/reports", label: "Reports", phase: "Phase 8" },
-  { to: "/settings", label: "Hall Settings", phase: "Phase 8" },
+  { to: "/users", label: "Users", phase: "Active" },
+  { to: "/reports", label: "Reports", phase: "Active" },
+  { to: "/settings", label: "Hall Settings", phase: "Active" },
 ];
 
 const DISMISSED_POPUP_KEY = "msw_admin_dismissed_booking_id";

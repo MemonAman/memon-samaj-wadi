@@ -30,7 +30,8 @@ from reportlab.pdfgen import canvas
 
 from bookings.models import Booking, BookingStatus
 from common.models import AuditAction, record_audit
-from notifications.models import Notification, NotificationType
+from notifications.models import NotificationType
+from notifications.services import notify_user
 from payments.models import PaymentStatus
 from .models import Receipt, ReceiptReprint
 
@@ -441,19 +442,16 @@ def generate_or_refresh_receipt_for_booking(
                 ip_address=ip_address,
                 changes={"booking_reference": locked_booking.booking_reference},
             )
-            try:
-                Notification.objects.create(
-                    user=locked_booking.user,
-                    booking=locked_booking,
-                    notification_type=NotificationType.RECEIPT_AVAILABLE,
-                    title="Official Pavti Ready",
-                    message=(
-                        f"Your official Pavti {receipt.receipt_number} for booking "
-                        f"{locked_booking.booking_reference} is ready to download and share."
-                    ),
-                )
-            except Exception as exc:  # noqa: BLE001
-                logger.error("Failed receipt notification: %s", exc)
+            notify_user(
+                user=locked_booking.user,
+                booking=locked_booking,
+                notification_type=NotificationType.RECEIPT_AVAILABLE,
+                title="Official Pavti Ready",
+                message=(
+                    f"Your official Pavti {receipt.receipt_number} for booking "
+                    f"{locked_booking.booking_reference} is ready to download and share."
+                ),
+            )
         elif is_reprint:
             ReceiptReprint.objects.create(
                 receipt=receipt,

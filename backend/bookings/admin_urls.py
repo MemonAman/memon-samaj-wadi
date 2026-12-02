@@ -2,6 +2,8 @@
 
 from django.urls import path
 from . import views
+from . import admin_portal_views
+from accounts import admin_views as account_admin_views
 from payments import views as payment_views
 from receipts import views as receipt_views
 
@@ -27,4 +29,19 @@ urlpatterns = [
     # Receipt Management (Phase 7)
     path("receipts/", receipt_views.AdminReceiptsListView.as_view(), name="admin-receipts-list"),
     path("receipts/<int:booking_id>/reprint/", receipt_views.AdminReprintReceiptView.as_view(), name="admin-receipt-reprint"),
+
+    # Dashboard, Users, Reports & Hall Settings (Phase 8)
+    path("dashboard/", admin_portal_views.AdminDashboardView.as_view(), name="admin-dashboard"),
+    path("users/", account_admin_views.AdminUsersListView.as_view(), name="admin-users-list"),
+    path("users/<int:pk>/", account_admin_views.AdminUserDetailView.as_view(), name="admin-user-detail"),
+    path("reports/", admin_portal_views.AdminReportView.as_view(), name="admin-reports"),
+    path(
+        "reports/export/<str:export_format>/",
+        admin_portal_views.AdminReportExportView.as_view(),
+        name="admin-reports-export",
+    ),
+    path("hall/", admin_portal_views.AdminHallSettingsView.as_view(), name="admin-hall-settings"),
+    path("hall/images/", admin_portal_views.AdminHallImageUploadView.as_view(), name="admin-hall-image-upload"),
+    path("hall/images/<int:pk>/", admin_portal_views.AdminHallImageDeleteView.as_view(), name="admin-hall-image-delete"),
+    path("hall/images/<int:pk>/primary/", admin_portal_views.AdminHallImagePrimaryView.as_view(), name="admin-hall-image-primary"),
 ]

@@ -6,6 +6,10 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { CustomerUser, authService } from "../services/authService";
 import { secureStorage, setUnauthorizedHandler } from "../services/api";
+import {
+  registerForPushNotifications,
+  unregisterPushNotifications,
+} from "../services/pushNotifications";
 
 interface AuthContextValue {
   user: CustomerUser | null;
@@ -54,6 +58,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (user) {
+      registerForPushNotifications().catch(() => {});
+    }
+  }, [user?.id]);
+
   const setAuthenticatedUser = (loggedInUser: CustomerUser) => {
     setUser(loggedInUser);
   };
@@ -64,6 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    await unregisterPushNotifications();
     await authService.logout();
     setUser(null);
   };

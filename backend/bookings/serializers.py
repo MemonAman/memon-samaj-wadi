@@ -9,6 +9,7 @@ from rest_framework import serializers
 from .models import (
     BlockedDate,
     Booking,
+    ConfirmationPolicy,
     FunctionType,
     Hall,
     HallImage,
@@ -222,3 +223,76 @@ class BookingCancelSerializer(serializers.Serializer):
         required=False, allow_blank=True, default="", max_length=1000
     )
     admin_notes = serializers.CharField(required=False, allow_blank=True, default="", max_length=1000)
+
+
+class HallSettingsUpdateSerializer(serializers.ModelSerializer):
+    """Validates admin updates to Samaj Wadi properties, pricing, rules & logo."""
+
+    remove_logo = serializers.BooleanField(required=False, default=False, write_only=True)
+
+    class Meta:
+        model = Hall
+        fields = [
+            "name",
+            "address",
+            "description",
+            "capacity",
+            "booking_price",
+            "advance_amount",
+            "confirmation_policy",
+            "pending_expiry_hours",
+            "payment_rules",
+            "cancellation_rules",
+            "contact_phone",
+            "contact_email",
+            "samaj_logo",
+            "remove_logo",
+        ]
+
+    def validate_name(self, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise serializers.ValidationError("Hall name must be at least 2 characters.")
+        return cleaned
+
+    def validate_address(self, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 5:
+            raise serializers.ValidationError("Address must be at least 5 characters.")
+        return cleaned
+
+    def validate_capacity(self, value: int) -> int:
+        if value < 1:
+            raise serializers.ValidationError("Capacity must be at least 1.")
+        return value
+
+    def validate_pending_expiry_hours(self, value: int) -> int:
+        if value < 1 or value > 720:
+            raise serializers.ValidationError("Pending expiry hours must be between 1 and 720.")
+        return value
+
+    def validate(self, attrs):
+        instance: Hall | None = getattr(self, "instance", None)
+        booking_price = attrs.get(
+            "booking_price",
+            instance.booking_price if instance else 0,
+        )
+        advance_amount = attrs.get(
+            "advance_amount",
+            instance.advance_amount if instance else 0,
+        )
+        if booking_price < 0:
+            raise serializers.ValidationError({"booking_price": "Booking price cannot be negative."})
+        if advance_amount < 0:
+            raise serializers.ValidationError({"advance_amount": "Advance amount cannot be negative."})
+        if advance_amount > booking_price:
+            raise serializers.ValidationError({
+                "advance_amount": "Advance amount cannot exceed the total booking price."
+            })
+        policy = attrs.get(
+            "confirmation_policy",
+            instance.confirmation_policy if instance else ConfirmationPolicy.ADVANCE,
+        )
+        if policy not in ConfirmationPolicy.values:
+            raise serializers.ValidationError({"confirmation_policy": "Invalid confirmation policy."})
+        return attrs

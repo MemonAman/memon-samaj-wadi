@@ -15,7 +15,8 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from common.models import AuditAction, record_audit
-from notifications.models import Notification, NotificationType
+from notifications.models import NotificationType
+from notifications.services import notify_user
 from .models import (
     ACTIVE_STATUSES,
     BlockedDate,
@@ -60,17 +61,14 @@ def _create_notification(
     title: str,
     message: str,
 ) -> None:
-    """Create an in-app notification safely without failing the main transaction."""
-    try:
-        Notification.objects.create(
-            user=user,
-            booking=booking,
-            notification_type=notification_type,
-            title=title,
-            message=message,
-        )
-    except Exception as exc:  # noqa: BLE001
-        logger.error("Failed to create notification for booking %s: %s", booking.booking_reference, exc)
+    """Delegate notification & Expo push dispatch to shared notification helper."""
+    notify_user(
+        user=user,
+        booking=booking,
+        notification_type=notification_type,
+        title=title,
+        message=message,
+    )
 
 
 def expire_stale_pending_bookings(hall: Hall | None = None) -> int:

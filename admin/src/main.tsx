@@ -6,6 +6,7 @@ import "./styles/auth.css";
 import "./styles/layout.css";
 import "./styles/calendar.css";
 import "./styles/bookings.css";
+import "./styles/phase8.css";
 import App from "./App.tsx";
 
 createRoot(document.getElementById("root")!).render(

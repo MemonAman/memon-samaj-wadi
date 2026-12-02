@@ -109,6 +109,15 @@ export default function NotificationsScreen() {
                 {!item.is_read ? <View style={styles.unreadDot} /> : null}
               </View>
               <Text style={styles.message}>{item.message}</Text>
+              <View style={styles.cardFooter}>
+                <Text style={styles.metaText}>
+                  {item.booking_reference ? `${item.booking_reference} • ` : ""}
+                  {new Date(item.created_at).toLocaleString("en-IN", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </Text>
+              </View>
             </TouchableOpacity>
           )}
         />
@@ -186,6 +195,16 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     color: Colors.textSecondary,
     lineHeight: 19,
+  },
+  cardFooter: {
+    marginTop: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  metaText: {
+    fontSize: 11.5,
+    color: Colors.textMuted,
   },
   emptyBox: {
     paddingVertical: 50,

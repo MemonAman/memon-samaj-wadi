@@ -140,4 +140,17 @@ export const bookingService = {
   async markAllNotificationsRead(): Promise<void> {
     await api.post("/notifications/read-all/");
   },
+
+  async registerPushToken(
+    token: string,
+    platform: string
+  ): Promise<void> {
+    await api.post("/notifications/push-token/", { token, platform });
+  },
+
+  async unregisterPushToken(token?: string): Promise<void> {
+    await api.delete("/notifications/push-token/", {
+      data: token ? { token } : undefined,
+    });
+  },
 };

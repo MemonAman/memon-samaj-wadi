@@ -69,3 +69,33 @@ class Notification(models.Model):
         if not self.is_read:
             self.is_read = True
             self.save(update_fields=["is_read"])
+
+
+class DevicePushToken(models.Model):
+    """
+    Stores Expo push tokens registered by mobile devices for push notifications.
+    One user can have multiple active devices (Android/iOS).
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="push_tokens",
+    )
+    token = models.CharField(max_length=255, unique=True)
+    platform = models.CharField(max_length=20, default="android")
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "notifications_device_push_token"
+        verbose_name = "Device Push Token"
+        verbose_name_plural = "Device Push Tokens"
+        indexes = [
+            models.Index(fields=["user", "is_active"]),
+        ]
+
+    def __str__(self):
+        state = "active" if self.is_active else "inactive"
+        return f"{self.user.mobile_number} [{self.platform}] ({state})"
