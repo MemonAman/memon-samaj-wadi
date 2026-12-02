@@ -45,6 +45,7 @@ class HallSerializer(serializers.ModelSerializer):
             "capacity",
             "booking_price",
             "advance_amount",
+            "confirmation_policy",
             "pending_expiry_hours",
             "payment_rules",
             "cancellation_rules",

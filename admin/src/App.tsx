@@ -11,6 +11,7 @@ import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import BookingsPage from "./pages/BookingsPage";
 import CalendarPage from "./pages/CalendarPage";
+import PaymentsPage from "./pages/PaymentsPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
 
 export default function App() {
@@ -25,16 +26,7 @@ export default function App() {
               <Route path="/" element={<DashboardPage />} />
               <Route path="/bookings" element={<BookingsPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
-              <Route
-                path="/payments"
-                element={
-                  <ComingSoonPage
-                    title="Payment Management"
-                    phase="Phase 6"
-                    description="Track Razorpay online transactions, record offline cash payments, and manage partial balances."
-                  />
-                }
-              />
+              <Route path="/payments" element={<PaymentsPage />} />
               <Route
                 path="/receipts"
                 element={

@@ -7,6 +7,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { bookingService } from "../services/bookingService";
 import type { BookingRecord } from "../services/bookingService";
+import { paymentService } from "../services/paymentService";
+import type { PaymentRecord } from "../services/paymentService";
 import { extractApiError } from "../services/api";
 
 const STATUS_OPTIONS = [
@@ -43,6 +45,7 @@ export default function BookingsPage() {
   const [dateFilter, setDateFilter] = useState("");
 
   const [selected, setSelected] = useState<BookingRecord | null>(null);
+  const [selectedPayments, setSelectedPayments] = useState<PaymentRecord[]>([]);
   const [activeAction, setActiveAction] = useState<"APPROVE" | "REJECT" | "CANCEL" | null>(
     null
   );
@@ -71,12 +74,19 @@ export default function BookingsPage() {
     fetchBookings();
   }, [fetchBookings]);
 
-  const openModal = (booking: BookingRecord) => {
+  const openModal = async (booking: BookingRecord) => {
     setSelected(booking);
+    setSelectedPayments([]);
     setActiveAction(null);
     setReasonInput("");
     setNotesInput(booking.admin_notes || "");
     setError(null);
+    try {
+      const history = await paymentService.getBookingPayments(booking.id);
+      setSelectedPayments(history);
+    } catch {
+      setSelectedPayments([]);
+    }
   };
 
   const handleActionSubmit = async (e: React.FormEvent) => {
@@ -348,6 +358,34 @@ export default function BookingsPage() {
                 <div className="detail-kv">
                   <strong>Cancellation Reason:</strong> {selected.cancellation_reason} (by{" "}
                   {selected.cancelled_by_name || "User"})
+                </div>
+              )}
+
+              {selectedPayments.length > 0 && (
+                <div style={{ marginTop: 16 }}>
+                  <div className="form-label" style={{ marginBottom: 8 }}>
+                    Payment History ({selectedPayments.length})
+                  </div>
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reference / ID</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedPayments.map((p) => (
+                        <tr key={p.id}>
+                          <td>{p.payment_method_display}</td>
+                          <td>₹{Number(p.amount).toLocaleString("en-IN")}</td>
+                          <td>{p.payment_status}</td>
+                          <td>{p.razorpay_payment_id || p.payment_reference || "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
 

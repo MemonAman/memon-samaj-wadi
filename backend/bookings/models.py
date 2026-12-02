@@ -37,6 +37,11 @@ class BookingStatus(models.TextChoices):
     EXPIRED    = "EXPIRED",    "Pending Request Expired"
 
 
+class ConfirmationPolicy(models.TextChoices):
+    ADVANCE = "ADVANCE", "Confirm on Advance Payment"
+    FULL    = "FULL",    "Confirm on Full Payment"
+
+
 # Statuses that hold a calendar date (prevent other bookings on same date)
 ACTIVE_STATUSES = [
     BookingStatus.PENDING,
@@ -90,6 +95,12 @@ class Hall(models.Model):
         decimal_places=2,
         default=Decimal("0.00"),
         help_text="Advance deposit required after admin approval.",
+    )
+    confirmation_policy = models.CharField(
+        max_length=20,
+        choices=ConfirmationPolicy.choices,
+        default=ConfirmationPolicy.ADVANCE,
+        help_text="Payment threshold required to automatically mark an approved booking CONFIRMED.",
     )
 
     # Policy (admin-configurable)

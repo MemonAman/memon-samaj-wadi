@@ -18,7 +18,7 @@ class HallAdmin(admin.ModelAdmin):
     inlines       = [HallImageInline]
     fieldsets = [
         ("Basic Information",   {"fields": ["name", "address", "description", "capacity", "is_active", "samaj_logo"]}),
-        ("Pricing",             {"fields": ["booking_price", "advance_amount"]}),
+        ("Pricing",             {"fields": ["booking_price", "advance_amount", "confirmation_policy"]}),
         ("Policy",              {"fields": ["pending_expiry_hours", "payment_rules", "cancellation_rules"]}),
         ("Contact",             {"fields": ["contact_phone", "contact_email"]}),
     ]

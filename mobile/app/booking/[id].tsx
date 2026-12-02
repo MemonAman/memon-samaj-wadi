@@ -3,7 +3,7 @@
  * Module 6: Booking Confirmation & Full Detail Screen.
  */
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -15,9 +15,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { BookingItem, bookingService } from "../../services/bookingService";
+import { PaymentRecordItem, paymentService } from "../../services/paymentService";
 import { extractMobileApiError } from "../../services/api";
 import { StatusBadge } from "../../components/StatusBadge";
 import { PrimaryButton } from "../../components/PrimaryButton";
@@ -28,7 +29,7 @@ function getStatusNotice(status: string): string {
     case "PENDING":
       return "Your request is awaiting Samaj administrator approval. Submitting a request does NOT confirm the booking yet.";
     case "APPROVED":
-      return "Your request is approved! Complete the required payment (Phase 6 online or office cash) to confirm your booking and unlock your PDF Pavti.";
+      return "Your request is approved! Complete the required payment (online via Razorpay or cash at the Samaj office) to confirm your booking.";
     case "CONFIRMED":
       return "Your booking is CONFIRMED! Download or share your official PDF Pavti (Phase 7).";
     case "REJECTED":
@@ -49,6 +50,7 @@ export default function BookingDetailScreen() {
   const justCreated = params.created === "1";
 
   const [booking, setBooking] = useState<BookingItem | null>(null);
+  const [payments, setPayments] = useState<PaymentRecordItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -61,8 +63,12 @@ export default function BookingDetailScreen() {
       else setLoading(true);
       setError(null);
       try {
-        const data = await bookingService.getBookingDetail(bookingId);
+        const [data, payRes] = await Promise.all([
+          bookingService.getBookingDetail(bookingId),
+          paymentService.getBookingPayments(bookingId),
+        ]);
         setBooking(data);
+        setPayments(payRes.payments);
       } catch (err) {
         setError(extractMobileApiError(err, "Failed to load booking details."));
       } finally {
@@ -73,9 +79,11 @@ export default function BookingDetailScreen() {
     [bookingId]
   );
 
-  useEffect(() => {
-    loadDetail(false);
-  }, [loadDetail]);
+  useFocusEffect(
+    useCallback(() => {
+      loadDetail(false);
+    }, [loadDetail])
+  );
 
   const handleCancel = () => {
     if (!booking) return;
@@ -227,6 +235,28 @@ export default function BookingDetailScreen() {
               />
             </View>
 
+            {/* Payment History */}
+            {payments.length > 0 ? (
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Payment History</Text>
+                {payments.map((p) => (
+                  <View key={p.id} style={styles.detailRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.detailLabel}>
+                        {p.payment_method_display} ({p.payment_status})
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: Colors.textMuted }}>
+                        {p.razorpay_payment_id || p.payment_reference || p.created_at.slice(0, 10)}
+                      </Text>
+                    </View>
+                    <Text style={styles.detailValue}>
+                      ₹{Number(p.amount).toLocaleString("en-IN")}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
             {/* Reasons / Audit info */}
             {booking.rejection_reason ? (
               <View style={styles.reasonCard}>
@@ -245,6 +275,19 @@ export default function BookingDetailScreen() {
             ) : null}
 
             {/* Action Buttons */}
+            {(booking.status === "APPROVED" || booking.status === "CONFIRMED") &&
+            Number(booking.balance_amount) > 0 ? (
+              <PrimaryButton
+                title="Make Payment (Online / Office Info)"
+                onPress={() =>
+                  router.push({
+                    pathname: "/booking/pay/[id]",
+                    params: { id: String(booking.id) },
+                  })
+                }
+              />
+            ) : null}
+
             {(booking.status === "PENDING" ||
               booking.status === "APPROVED") && (
               <PrimaryButton

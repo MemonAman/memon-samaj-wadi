@@ -2,6 +2,7 @@
 
 from django.urls import path
 from . import views
+from payments import views as payment_views
 
 urlpatterns = [
     # Calendar Management (Phase 4)
@@ -16,4 +17,8 @@ urlpatterns = [
     path("bookings/<int:pk>/approve/", views.AdminApproveBookingView.as_view(), name="admin-booking-approve"),
     path("bookings/<int:pk>/reject/", views.AdminRejectBookingView.as_view(), name="admin-booking-reject"),
     path("bookings/<int:pk>/cancel/", views.AdminCancelBookingView.as_view(), name="admin-booking-cancel"),
+
+    # Payment Management (Phase 6)
+    path("payments/", payment_views.AdminPaymentsListView.as_view(), name="admin-payments-list"),
+    path("payments/offline/", payment_views.AdminRecordOfflinePaymentView.as_view(), name="admin-payments-offline"),
 ]

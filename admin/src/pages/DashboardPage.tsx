@@ -10,7 +10,7 @@ const MODULES = [
   { name: "Admin JWT Authentication & Protected Routes", phase: "Phase 3", done: true },
   { name: "Availability Calendar & Date Blocking", phase: "Phase 4", done: true },
   { name: "Booking Approvals, Rejections & Cancellations", phase: "Phase 5", done: true },
-  { name: "Online (Razorpay) & Offline Cash Payments", phase: "Phase 6", done: false },
+  { name: "Online (Razorpay) & Offline Cash Payments", phase: "Phase 6", done: true },
   { name: "PDF Pavti Generation & QR Verification", phase: "Phase 7", done: false },
   { name: "Live KPIs, Charts, Users, Reports & Hall Settings", phase: "Phase 8", done: false },
 ];
@@ -50,10 +50,10 @@ export default function DashboardPage() {
         <div className="card">
           <div className="info-card-label">Current Build Stage</div>
           <div className="info-card-value">
-            <span className="badge badge-gold">Phase 5 — Booking Management</span>
+            <span className="badge badge-gold">Phase 6 — Payments</span>
           </div>
           <p className="form-hint" style={{ marginTop: 8 }}>
-            Approvals &amp; calendar live &bull; Payments connect in Phase 6
+            Razorpay &amp; cash payments live &bull; PDF Pavti in Phase 7
           </p>
         </div>
       </section>

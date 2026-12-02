@@ -218,6 +218,7 @@ OTP_CONFIG = {
 RAZORPAY_CONFIG = {
     "KEY_ID": os.getenv("RAZORPAY_KEY_ID", ""),
     "KEY_SECRET": os.getenv("RAZORPAY_KEY_SECRET", ""),
+    "WEBHOOK_SECRET": os.getenv("RAZORPAY_WEBHOOK_SECRET", ""),
 }
 
 # ─── Storage Configuration ───────────────────────────────────────────────────

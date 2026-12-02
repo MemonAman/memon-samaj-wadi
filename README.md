@@ -29,7 +29,7 @@ memon-samaj-wadi/
 | Phase 3 | Authentication System | ✅ Complete |
 | Phase 4 | Hall & Availability Calendar | ✅ Complete |
 | Phase 5 | Booking Management | ✅ Complete |
-| Phase 6 | Payment Management | ⏳ Pending |
+| Phase 6 | Payment Management | ✅ Complete |
 | Phase 7 | PDF Pavti & QR Verification | ⏳ Pending |
 | Phase 8 | Full Frontend–Backend Integration | ⏳ Pending |
 | Phase 9 | Testing, Security & Deployment | ⏳ Pending |
