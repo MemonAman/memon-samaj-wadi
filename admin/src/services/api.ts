@@ -7,8 +7,23 @@
 import axios from "axios";
 import type { AxiosError, InternalAxiosRequestConfig } from "axios";
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";
+function resolveApiBaseUrl(): string {
+  const configured =
+    import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";
+  if (typeof window !== "undefined") {
+    const pageHost = window.location.hostname;
+    const isLocalHost = pageHost === "localhost" || pageHost === "127.0.0.1";
+    if (!isLocalHost && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i.test(configured)) {
+      return configured.replace(
+        /^(https?:\/\/)(127\.0\.0\.1|localhost)/i,
+        `$1${pageHost}`
+      );
+    }
+  }
+  return configured;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const ACCESS_TOKEN_KEY = "msw_admin_access_token";
 const REFRESH_TOKEN_KEY = "msw_admin_refresh_token";
